@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OCKDEV Biyosinyal Temizleme & DSP Lab: 50 Hz şebeke parazitini tek tıkla temizle, kendi CSV/TXT sensör verini yükle ve filtrelenmiş CSV indir.">
+  <meta name="theme-color" content="#111110">
+  <title>Biyosinyal Temizleme Labı | OCKDEV Hub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="https://hub.ockdev.com/" class="brand" aria-label="OCKDEV Hub">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">OCKDEV</span>
+        <span class="brand-sub">/ lab</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Lab navigation">
+        <a href="https://hub.ockdev.com/" data-i18n="nav_hub">← Hub'a Dön</a>
+        <a href="https://hub.ockdev.com/#projeler" data-i18n="nav_projects">Projeler</a>
+        <a href="https://hub.ockdev.com/#gunluk" data-i18n="nav_notes">Teknik Notlar</a>
+        <a href="https://hub.ockdev.com/pulse/showcase" data-i18n="nav_pulse">Pulse Showcase</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Dil / Language">
+          <button type="button" class="lang-btn active" data-lang="tr">TR</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Tema değiştir" title="Açık / Koyu tema">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap lab-main">
+    <!-- Sade Başlık -->
+    <section class="lab-hero">
+      <div class="lab-hero-left">
+        <div class="hero-top-meta">
+          <span class="mono-pill">BİYOSİNYAL ARACI</span>
+          <span class="mono-divider">/</span>
+          <span class="mono-muted" data-i18n="hero_sub_tag">TARAYICI İÇİ · SUNUCUSUZ DSP</span>
+        </div>
+        <h1 class="lab-title" data-i18n="hero_title">Sensör Sinyalinden Parazit Temizleme Labı</h1>
+        <p class="lab-lead" data-i18n="hero_lead">
+          EKG/EEG sensörlerine prizden binen 50 Hz elektrik gürültüsünün dalgayı nasıl bozduğunu ve sayısal filtrelerle nasıl kurtarıldığını tek tıkla gör veya kendi Arduino/ESP32 CSV dosyanı yükleyip temizle.
+        </p>
+      </div>
+
+      <!-- 2 Ana Çalışma Modu -->
+      <div class="lab-mode-tabs" role="tablist" aria-label="Çalışma modu">
+        <button type="button" class="lab-tab active" data-tab="live" data-i18n="tab_live">Canlı Demo</button>
+        <button type="button" class="lab-tab" data-tab="csv" data-i18n="tab_csv">CSV Dosyası Temizle</button>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SEKMESİ 1: REHBERLİ CANLI DEMO (ÖNCE -> SONRA)
+         ======================================================== -->
+    <section id="panelLive">
+      <!-- Tek Tık Rehberli Eylem Kartı -->
+      <div class="guide-banner" id="guideBanner" data-state="raw">
+        <div class="guide-copy">
+          <span class="guide-pill" id="guidePill">● HAM SİNYAL · 50 HZ PARAZİTLİ</span>
+          <h2 class="guide-title" id="guideTitle">Şu an bozuk sensör verisine bakıyorsun.</h2>
+          <p class="guide-desc" id="guideDesc">Elektrik şebekesinden binen 50 Hz paraziti kalp atışlarını gizliyor. Aşağıdaki butona basıp 50 Hz çentik + bant-geçiş filtresinin dalgayı nasıl kurtardığını anında gör.</p>
+        </div>
+        <div class="guide-actions">
+          <button type="button" class="btn btn-primary guide-cta" id="magicFilterBtn">⚡ Paraziti Temizle (Farkı Gör)</button>
+          <div class="signal-pills" role="group" aria-label="Sinyal türü">
+            <button type="button" class="sig-pill active" data-mode="ecg" data-i18n="sig_ecg">EKG · Kalp</button>
+            <button type="button" class="sig-pill" data-mode="eeg" data-i18n="sig_eeg">EEG · Beyin</button>
+            <button type="button" class="sig-pill" data-mode="emg" data-i18n="sig_emg">EMG · Kas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Net Ölçüm Kartı -->
+      <div class="lab-kpi-grid">
+        <div class="lab-kpi">
+          <span class="lab-kpi-label" data-i18n="kpi_snr">SİNYAL NETLİĞİ (SNR)</span>
+          <strong class="lab-kpi-val" id="kpiSnr">—</strong>
+          <span class="lab-kpi-sub" id="kpiSnrSub">—</span>
+        </div>
+        <div class="lab-kpi">
+          <span class="lab-kpi-label" data-i18n="kpi_notch">50 HZ PARAZİT BASTIRMA</span>
+          <strong class="lab-kpi-val" id="kpiNotch">—</strong>
+          <span class="lab-kpi-sub" id="kpiNotchSub" data-i18n="kpi_notch_sub">Alttaki kırmızı 50 Hz tepesi farkı</span>
+        </div>
+        <div class="lab-kpi">
+          <span class="lab-kpi-label" id="kpiPeakLabel" data-i18n="kpi_peak_ecg">OKUNAN NABIZ</span>
+          <strong class="lab-kpi-val" id="kpiPeak">—</strong>
+          <span class="lab-kpi-sub" id="kpiPeakSub">—</span>
+        </div>
+      </div>
+
+      <!-- Canlı Grafikler -->
+      <div class="lab-scopes">
+        <div class="scope-card">
+          <div class="scope-head">
+            <div>
+              <span class="scope-kicker" data-i18n="scope_time_k">1. GRAFİK · ZAMAN EKSENİ (OSİLOSKOP)</span>
+              <h3 data-i18n="scope_time_t">Sensörden Gelen Dalga</h3>
+            </div>
+            <div class="scope-right">
+              <div class="scope-legend">
+                <span class="leg-item"><i class="leg-dot leg-dot--clean"></i><span id="legMainLbl">Aktif Çıkış</span></span>
+                <span class="leg-item"><i class="leg-dot leg-dot--raw"></i><span data-i18n="leg_raw">Ham Sinyal (Arka Plan)</span></span>
+              </div>
+              <button type="button" class="btn btn-secondary lab-xs-btn" id="pauseBtn" data-i18n="btn_pause">Duraklat</button>
+              <button type="button" class="btn btn-secondary lab-xs-btn" id="exportPngBtn" data-i18n="btn_export">PNG İndir</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="timeCanvas" aria-label="Zaman ekseni osiloskop grafiği"></canvas>
+          </div>
+        </div>
+
+        <div class="scope-card">
+          <div class="scope-head">
+            <div>
+              <span class="scope-kicker" data-i18n="scope_fft_k">2. GRAFİK · FREKANS RÖNTGENİ (FFT)</span>
+              <h3 data-i18n="scope_fft_t">Hangi Frekansta Ne Kadar Gürültü Var?</h3>
+            </div>
+            <div class="scope-legend">
+              <span class="leg-item"><i class="leg-dot leg-dot--spec"></i><span data-i18n="leg_fft_clean">Mevcut Spektrum</span></span>
+              <span class="leg-item"><i class="leg-dot leg-dot--warn"></i><span data-i18n="leg_fft_50">50 Hz Priz Paraziti</span></span>
+            </div>
+          </div>
+          <div class="canvas-wrap canvas-wrap--fft">
+            <canvas id="fftCanvas" aria-label="FFT frekans spektrumu grafiği"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gelişmiş Ayarlar (Varsayılan Kapalı, Gözü Yormaz) -->
+      <details class="adv-drawer" id="advDrawer">
+        <summary class="adv-summary">
+          <span data-i18n="adv_title">Gelişmiş Filtre &amp; Gürültü Ayarları (İsteğe Bağlı)</span>
+          <span class="adv-hint" data-i18n="adv_hint">Q faktörü, HPF/LPF ve gürültü seviyelerini elle değiştir ▾</span>
+        </summary>
+        <div class="adv-grid">
+          <div class="adv-col">
+            <h4 data-i18n="ctrl_noise">Gürültü Seviyeleri</h4>
+            <label class="slider-row">
+              <div class="slider-top">
+                <span data-i18n="noise_mains">50 Hz Şebeke Paraziti</span>
+                <output id="valMains">68%</output>
+              </div>
+              <input type="range" id="slMains" min="0" max="100" value="68">
+            </label>
+            <label class="slider-row">
+              <div class="slider-top">
+                <span data-i18n="noise_wander">Taban Çizgisi Kayması (Nefes)</span>
+                <output id="valWander">35%</output>
+              </div>
+              <input type="range" id="slWander" min="0" max="100" value="35">
+            </label>
+            <label class="slider-row">
+              <div class="slider-top">
+                <span data-i18n="noise_hf">Yüksek Frekans / Kas Gürültüsü</span>
+                <output id="valHf">20%</output>
+              </div>
+              <input type="range" id="slHf" min="0" max="100" value="20">
+            </label>
+          </div>
+
+          <div class="adv-col">
+            <h4 data-i18n="ctrl_filters">Tekil Filtre Anahtarları</h4>
+            <label class="toggle-row">
+              <input type="checkbox" id="chkNotch">
+              <span class="toggle-ui"></span>
+              <span class="toggle-text">
+                <strong data-i18n="flt_notch">50 Hz Çentik Filtre (IIR Notch)</strong>
+                <small data-i18n="flt_notch_sub">Sadece 50 Hz elektrik parazitini keser</small>
+              </span>
+            </label>
+            <label class="slider-row slider-row--compact">
+              <div class="slider-top">
+                <span data-i18n="flt_q">Notch Keskinliği (Q)</span>
+                <output id="valQ">20</output>
+              </div>
+              <input type="range" id="slQ" min="6" max="35" value="20">
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="chkHp">
+              <span class="toggle-ui"></span>
+              <span class="toggle-text">
+                <strong data-i18n="flt_hp">0.5 Hz Yüksek Geçiren (HPF)</strong>
+                <small data-i18n="flt_hp_sub">Yavaş dalga kaymasını sabitler</small>
+              </span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="chkLp">
+              <span class="toggle-ui"></span>
+              <span class="toggle-text">
+                <strong data-i18n="flt_lp">40 Hz Alçak Geçiren (LPF)</strong>
+                <small data-i18n="flt_lp_sub">İnce karıncalanmayı yumuşatır</small>
+              </span>
+            </label>
+            <label class="toggle-row">
+              <input type="checkbox" id="chkShowRaw" checked>
+              <span class="toggle-ui"></span>
+              <span class="toggle-text">
+                <strong data-i18n="flt_overlay">Ham Sinyali Arka Planda Göster</strong>
+                <small data-i18n="flt_overlay_sub">Önce ve sonrayı üst üste kıyasla</small>
+              </span>
+            </label>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ========================================================
+         SEKME 2: GERÇEK CSV / TXT SENSÖR VERİSİ TEMİZLEYİCİ
+         ======================================================== -->
+    <section id="panelCsv" class="hidden">
+      <div class="csv-top-grid">
+        <div class="csv-dropzone" id="csvDropzone">
+          <input type="file" id="csvFileInput" accept=".csv,.txt,.dat" class="visually-hidden">
+          <span class="mono-pill" data-i18n="csv_badge">SIFIR YÜKLEME · CİHAZDA İŞLEM</span>
+          <h2 data-i18n="csv_title">Sensör CSV / TXT Dosyanı Buraya Bırak</h2>
+          <p data-i18n="csv_desc">Arduino, ESP32, AD620 veya PhysioNet'ten alınan tek sütunlu sayı listesini ya da <code>zaman,deger</code> biçimli CSV dosyasını yükle. Tarayıcında sıfır faz kaymalı (çift yönlü) 50 Hz Notch + Bant-Geçiş uygulanır.</p>
+          <div class="csv-drop-actions">
+            <button type="button" class="btn btn-primary" id="csvPickBtn" data-i18n="csv_pick">Dosya Seç (.csv / .txt)</button>
+            <button type="button" class="btn btn-secondary" id="csvSampleBtn" data-i18n="csv_sample">Örnek Bozuk EKG ile Dene</button>
+          </div>
+        </div>
+
+        <div class="csv-settings">
+          <h3 data-i18n="csv_set_title">Temizleme Ayarları</h3>
+          <label class="csv-field">
+            <span data-i18n="csv_fs_label">Örnekleme Hızı (Hz)</span>
+            <select id="csvFs">
+              <option value="100">100 Hz (Sleep-EDF)</option>
+              <option value="250">250 Hz (OpenBCI / ADS1299)</option>
+              <option value="256" selected>256 Hz (Standart EKG/EEG)</option>
+              <option value="500">500 Hz (Yüksek Hızlı ESP32)</option>
+            </select>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="csvNotch" checked>
+            <span class="toggle-ui"></span>
+            <span class="toggle-text">
+              <strong data-i18n="csv_f_notch">50 Hz Çentik Filtre (Sıfır Faz)</strong>
+              <small data-i18n="csv_f_notch_sub">İleri + geri çift geçiş (dalga kaymaz)</small>
+            </span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="csvHp" checked>
+            <span class="toggle-ui"></span>
+            <span class="toggle-text">
+              <strong data-i18n="csv_f_hp">0.5 Hz Taban Kayması Silici</strong>
+              <small data-i18n="csv_f_hp_sub">DC ofset ve yavaş kaymayı düzeltir</small>
+            </span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="csvLp" checked>
+            <span class="toggle-ui"></span>
+            <span class="toggle-text">
+              <strong data-i18n="csv_f_lp">40 Hz Yüksek Frekans Kesici</strong>
+              <small data-i18n="csv_f_lp_sub">Hızlı parazit ve tırtıkları giderir</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- CSV Sonuç Alanı -->
+      <div id="csvResultBox" class="csv-result hidden">
+        <div class="csv-res-head">
+          <div>
+            <span class="scope-kicker" id="csvMetaLine">—</span>
+            <h3 id="csvFileName">—</h3>
+          </div>
+          <div class="csv-res-actions">
+            <button type="button" class="btn btn-primary lab-xs-btn" id="csvDownloadBtn" data-i18n="csv_dl">⬇ Temiz CSV İndir</button>
+            <button type="button" class="btn btn-secondary lab-xs-btn" id="csvPngBtn" data-i18n="csv_png">⬇ PNG İndir</button>
+          </div>
+        </div>
+        <div class="canvas-wrap canvas-wrap--csv">
+          <canvas id="csvCanvas" aria-label="CSV ham ve temizlenmiş sinyal karşılaştırması"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="footer-brand">OCKDEV / LAB</span>
+      <span class="footer-note" data-i18n="footer_note">Veri cihazından çıkmaz; tüm DSP hesapları tarayıcıda çalışır.</span>
+      <span class="footer-copy">© 2026 hub.ockdev.com</span>
+    </div>
+  </footer>
+
+  <script src="lab.js"></script>
+</body>
+</html>
